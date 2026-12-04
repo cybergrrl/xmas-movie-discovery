@@ -4,7 +4,7 @@ template = "xmas-movie-page.html"
 description = """Construction worker Urho Suomalainen, his factory-worker wife Sirkka, and their two school-age children dream about getting away from their cramped rental apartment and moving to a house of their own. Urho decides to build one from scratch, starting from hauling trees from the forest to the sawmill. As the building progresses, a serious fault is discovered in its foundations. The family also has problems with their mortgage. Urho develops pneumonia and passes away before he sees his house completed. At his grave, a fellow worker gives a powerful speech praising socialism."""
 
 [taxonomies]
-xmas_genres = ['Drama', 'International Films']
+xmas_genres = ['Global', 'Drama']
 
 [extra]
 film_url = """https://letterboxd.com/film/jouluksi-kotiin/"""

@@ -4,7 +4,7 @@ template = "xmas-movie-page.html"
 description = """It's a sweltering summer, but Jung-won, a terminally ill, thirty-something photographer, is already in the winter of his life when he begins a tentative romance with a young traffic cop who doesn't know about his condition. Is their relationship doomed before it even begins?"""
 
 [taxonomies]
-xmas_genres = ['Romance', 'Drama', 'International Films']
+xmas_genres = ['Drama', 'Global', 'Romance']
 
 [extra]
 film_url = """https://letterboxd.com/film/christmas-in-august/"""

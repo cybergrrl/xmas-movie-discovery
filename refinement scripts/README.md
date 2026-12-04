@@ -67,7 +67,7 @@ This script will grab every movie iside `./outputs/combined.json` and perform a 
 
 ##### Output:
 
-The original input file will be replaced with the new version containing the poster paths.
+The original input file name will be appended with poster_path and written to this new file.
 
 #### Note for later: 
 The path can be used to construct the poster url with added size parameters:

@@ -4,7 +4,7 @@ template = "xmas-movie-page.html"
 description = """The entire story of Christmastide is here depicted. The scene opens in a large boudoir of an apparently wealthy man's home. His children, assisted by their governess, are about to retire. Before lying down they hang up their stockings on the edge of the bed. The picture changes and night appears. We see the housetops of the town and angels are flying about depositing packages in each of the chimneys. (Edison Catalog)"""
 
 [taxonomies]
-xmas_genres = ['International Films', 'Fantasy']
+xmas_genres = ['Fantasy', 'Global']
 
 [extra]
 film_url = """https://letterboxd.com/film/the-christmas-dream/"""

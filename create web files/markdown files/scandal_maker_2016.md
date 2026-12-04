@@ -4,7 +4,7 @@ template = "xmas-movie-page.html"
 description = """Scandal Maker is a 2016 Chinese comedy-drama film directed by Ahn Byeong-ki, starring Tong Dawei and Michelle Chen and a remake of the 2008 South Korean film Scandal Makers."""
 
 [taxonomies]
-xmas_genres = ['Family', 'International Films', 'Drama', 'Comedy']
+xmas_genres = ['Family', 'Comedy', 'Global', 'Drama']
 
 [extra]
 film_url = """https://letterboxd.com/film/scandal-maker/"""

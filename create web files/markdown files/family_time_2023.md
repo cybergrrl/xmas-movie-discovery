@@ -4,7 +4,7 @@ template = "xmas-movie-page.html"
 description = """It’s Christmas time and the family has gathered. Everything goes on as it did the previous Christmases, with grandpa drinking too much and grandma trying to keep everyone in the mood. After the Christmas holidays, everyone returns to their own homes until it's time to gather again, this time for a funeral."""
 
 [taxonomies]
-xmas_genres = ['International Films', 'Drama', 'Comedy']
+xmas_genres = ['Comedy', 'Global', 'Drama']
 
 [extra]
 film_url = """https://letterboxd.com/film/family-time-2023/"""

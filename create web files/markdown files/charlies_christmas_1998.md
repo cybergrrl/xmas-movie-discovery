@@ -4,7 +4,7 @@ template = "xmas-movie-page.html"
 description = """Grand-Jacques the postman watches a mysterious wicker basket slowly float down from the sky and discovers a baby holding a small bell, and the adventure starts."""
 
 [taxonomies]
-xmas_genres = ['Family', 'Animation', 'International Films']
+xmas_genres = ['Family', 'Global', 'Animation']
 
 [extra]
 film_url = """https://letterboxd.com/film/charlies-christmas/"""
@@ -15,6 +15,6 @@ runtime = 26
 countries = ["""France"""]
 original_language = """French"""
 spoken_languages = ["""French"""]
-average_rating = 3.65
+average_rating = 3.66
 cast = ["""Marie-Hélène Leschiera""", """Françoise Monneret""", """Pierre-Henri Dutron""", """Jean-Paul Racodon""", """Pierre Saphores"""]
 +++

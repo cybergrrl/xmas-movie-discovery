@@ -4,7 +4,7 @@ template = "xmas-movie-page.html"
 description = """Thomas de Frémont, a precocious child obsessed with action films, sets himself up for a terrifying Christmas Eve after he unwittingly makes contact with a deranged psychopath who claims he's Santa Claus."""
 
 [taxonomies]
-xmas_genres = ['Horror', 'Adventure', 'Action', 'International Films', 'Thriller']
+xmas_genres = ['Horror', 'Adventure', 'Action', 'Thriller', 'Global']
 
 [extra]
 film_url = """https://letterboxd.com/film/dial-code-santa-claus/"""

@@ -4,7 +4,7 @@ template = "xmas-movie-page.html"
 description = """A widower named Baldy (Karl Maka) longs for his lovely neighbor, but is unable to summon the courage to tell her until another man enters the picture and forces his hand. Knowing that Mak, the middle-aged newspaper editor, often misses his late spouse, his beloved children persuade him to date Siu Fung, the singer who lives next door. At this moment, Siu Fung's cousin, Uncle Sam, returns from the States and proposes to marry Siu Fung. One day, dispute happens between Sam and Mak which makes Siu Fung mad with Mak.."""
 
 [taxonomies]
-xmas_genres = ['International Films', 'Romance', 'Comedy']
+xmas_genres = ['Comedy', 'Global', 'Romance']
 
 [extra]
 film_url = """https://letterboxd.com/film/merry-christmas-1984/"""

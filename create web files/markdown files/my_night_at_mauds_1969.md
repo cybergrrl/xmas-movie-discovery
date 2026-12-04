@@ -4,7 +4,7 @@ template = "xmas-movie-page.html"
 description = """The Catholic Jean-Louis runs into an old friend, the Marxist Vidal, in Clermont-Ferrand around Christmas. Vidal introduces Jean-Louis to the modestly libertine, recently divorced Maud and the three engage in conversation on religion, atheism, love, morality and Blaise Pascal's life and writings on philosophy, faith and mathematics. Jean-Louis ends up spending a night at Maud's. Jean-Louis' Catholic views on marriage, fidelity and obligation make his situation a dilemma, as he has already, at the very beginning of the film, proclaimed his love for a young woman whom, however, he has never yet spoken to."""
 
 [taxonomies]
-xmas_genres = ['International Films', 'Romance', 'Drama', 'Comedy']
+xmas_genres = ['Comedy', 'Drama', 'Global', 'Romance']
 
 [extra]
 film_url = """https://letterboxd.com/film/my-night-at-mauds/"""

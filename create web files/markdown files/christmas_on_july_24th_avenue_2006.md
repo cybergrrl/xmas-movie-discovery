@@ -4,7 +4,7 @@ template = "xmas-movie-page.html"
 description = """Sayuri Honda (Miki Nakatani) claims she has no interests in love affairs. She refuses to take things as they are for she fancies her harbor town of Nagasaki as Lisbon, Portugal. But on Christmas, encouraged by the season of romance, she tries to materialize her once-in-a-lifetime love with the man of her dreams."""
 
 [taxonomies]
-xmas_genres = ['International Films', 'Romance', 'Drama', 'Comedy']
+xmas_genres = ['Comedy', 'Drama', 'Global', 'Romance']
 
 [extra]
 film_url = """https://letterboxd.com/film/christmas-on-july-24th-avenue/"""
