@@ -1,0 +1,200 @@
+[
+    {
+        "Film_title": "Carol",
+        "TMDB_ID": "258480",
+        "Release_year": 2015,
+        "Director": "Todd Haynes",
+        "Cast": [
+            "Cate Blanchett",
+            "Rooney Mara",
+            "Kyle Chandler",
+            "Jake Lacy",
+            "Sarah Paulson",
+            "John Magaro",
+            "Cory Michael Smith",
+            "Kevin Crowley",
+            "Nik Pajic",
+            "Carrie Brownstein",
+            "Trent Rowland",
+            "Sadie Heim",
+            "Kk Heim",
+            "Amy Warner",
+            "Michael Haney",
+            "Wendy Lardin",
+            "Pamela Evans Haynes",
+            "Greg Violand",
+            "Michael Joseph Thomas Ward",
+            "Kay Geiger",
+            "Christine Dye",
+            "Deb G. Girdler",
+            "Douglas Scott Sorenson",
+            "Ken Strunk",
+            "Mike Dennis",
+            "Ann Reskin",
+            "Annie Kalahurka",
+            "Linnea Bond",
+            "Steven Andrews",
+            "Tanya Smith",
+            "Ryan Wesley Gilreath",
+            "Chuck Gillespie",
+            "Jeremy Parker",
+            "Giedre Bond",
+            "Taylor Marie Frey",
+            "Liberty Fraysure",
+            "Robert J. Ashe",
+            "Anita Farmer Bergman",
+            "Colin Botts",
+            "Chelsea Carnder",
+            "Gary Chinn"
+        ],
+        "Average_rating": 4.01,
+        "Owner_rating": 4.5,
+        "Genres": [
+            "Drama",
+            "Romance"
+        ],
+        "Runtime": 118,
+        "Countries": [
+            " UK ",
+            " USA "
+        ],
+        "Original_language": "English",
+        "Spoken_languages": [
+            "English"
+        ],
+        "Description": "In 1950s New York, a department-store clerk who dreams of a better life falls for an older, married woman.",
+        "Studios": [
+            "Killer Films",
+            "Number 9 Films",
+            "Film4 Productions"
+        ],
+        "Watches": 815913,
+        "List_appearances": 205077,
+        "Likes": 287473,
+        "Fans": 0,
+        "½": 976,
+        "★": 2642,
+        "★½": 2047,
+        "★★": 11647,
+        "★★½": 13911,
+        "★★★": 62634,
+        "★★★½": 77163,
+        "★★★★": 175552,
+        "★★★★½": 76458,
+        "★★★★★": 146808,
+        "Total_ratings": 569838,
+        "Film_URL": "https://letterboxd.com/film/carol-2015/"
+    },
+    {
+        "Film_title": "Looking for Her",
+        "TMDB_ID": "1038157",
+        "Release_year": 2022,
+        "Director": "Alexandra Swarens",
+        "Cast": [
+            "Olivia Buckle",
+            "Alexandra Swarens",
+            "Michelle Hakala Wolf",
+            "Sophie Arrick",
+            "Robert Artz",
+            "Adrienne Ogle",
+            "Cecily Breaux",
+            "Elizabeth Manning",
+            "Allie Spetalnick",
+            "Jamie Taylor Ballesta",
+            "Myte Sosa",
+            "Sarah Annaïs"
+        ],
+        "Average_rating": 2.95,
+        "Owner_rating": 3.0,
+        "Genres": [
+            "Comedy",
+            "Romance",
+            "Drama"
+        ],
+        "Runtime": 104,
+        "Countries": [
+            " USA "
+        ],
+        "Original_language": "English",
+        "Spoken_languages": [
+            "English"
+        ],
+        "Description": "Taylor is headed home for the holidays and her family is finally ready to meet her girlfriend \"Jess\". The only problem is, Jess isn't really her girlfriend. Taylor holds open auditions for someone to play the part for the holidays.",
+        "Studios": [
+            "Violet Wave Productions"
+        ],
+        "Watches": 7476,
+        "List_appearances": 3028,
+        "Likes": 1577,
+        "Fans": 0,
+        "½": 111,
+        "★": 192,
+        "★½": 216,
+        "★★": 685,
+        "★★½": 727,
+        "★★★": 1519,
+        "★★★½": 862,
+        "★★★★": 970,
+        "★★★★½": 189,
+        "★★★★★": 522,
+        "Total_ratings": 5993,
+        "Film_URL": "https://letterboxd.com/film/looking-for-her-2022/"
+    },
+    {
+        "Film_title": "Christmas at the Ranch",
+        "TMDB_ID": "805973",
+        "Release_year": 2021,
+        "Director": "Christin Baker",
+        "Cast": [
+            "Amanda Righetti",
+            "Laur Allen",
+            "Lindsay Wagner",
+            "Archie Kao",
+            "Dia Frampton",
+            "Aaron Branch",
+            "Patrick O'Sullivan",
+            "Brittany Goodwin",
+            "Kelly Bartram",
+            "James David West",
+            "Marvin E. West",
+            "Andrew Brennen",
+            "Dustin Lafleur"
+        ],
+        "Average_rating": 2.46,
+        "Owner_rating": 5.0,
+        "Genres": [
+            "Drama",
+            "Romance",
+            "Comedy"
+        ],
+        "Runtime": 94,
+        "Countries": [
+            " USA "
+        ],
+        "Original_language": "English",
+        "Spoken_languages": [
+            "English"
+        ],
+        "Description": "When Haley Hollis returns to her family ranch to try and save it from closure, she wasn't banking on spending so much time with ranch hand Kate - or falling for her.",
+        "Studios": [
+            "Baker Production",
+            "Tello Films"
+        ],
+        "Watches": 3079,
+        "List_appearances": 1700,
+        "Likes": 384,
+        "Fans": 0,
+        "½": 112,
+        "★": 257,
+        "★½": 202,
+        "★★": 483,
+        "★★½": 316,
+        "★★★": 483,
+        "★★★½": 129,
+        "★★★★": 159,
+        "★★★★½": 25,
+        "★★★★★": 104,
+        "Total_ratings": 2270,
+        "Film_URL": "https://letterboxd.com/film/christmas-at-the-ranch/"
+    }
+]
