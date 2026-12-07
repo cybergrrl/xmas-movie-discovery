@@ -1,78 +1,60 @@
-# Xmas movie discovery
+# Xmas Movie Discovery
 
-## Background:
+Builds a database of Christmas films and turns it into pages for the Zola site. Details: [HOW_IT_WORKS.md](HOW_IT_WORKS.md).
 
-This is a Christmas movie discovery project. It builds a database (json actually) of Christmas movies, enriches this data, and creates markdown files for use in a zola static site.
+## Setup
 
-## Set up
+Python 3.12.12 in a pyenv virtualenv:
 
-This project uses Python 3.12.12 in a virtualenv called `xmas-movie-discovery`.
-
-Quick setup:
 ```sh
 pyenv install 3.12.12
 pyenv virtualenv 3.12.12 xmas-movie-discovery
 pyenv local xmas-movie-discovery
+pip install -r "build database/requirements.txt"
 ```
 
-Dependencies get installed separately in each directory through requirements.txt. Instructions are in the separate README files.
+TMDB API Read Access Token (the long one) in `build database/.env`:
 
-## Structure
+```
+TMDB_API_KEY=your_token
+```
 
-This project consists of three parts:
+## Run
 
-1. letterboxd scraper
-2. refinement scripts
-3. markdown creation script
+Three steps to be run in order:
 
-### Letterboxd scraping
+```sh
+cd "build database"
+python fetch_letterboxd_lists.py    # films, ratings and TMDB IDs from my Letterboxd lists (about 2 hours)
+python fetch_tmdb.py                # film details from TMDB (about 10 minutes)
+python build_database.py            # combines everything into films.json (seconds)
+```
 
-Use letterboxd user lists to identify as many Christmas films as possible. The scraper is taken from another github repo but it needed some fixes and refinements. (see [letterboxd project readme](./letterboxd%20scraper/README.md))
+To create the files for use on the website:
 
-### Refinements
+```sh
+cd "../create web files"
+python create_markdown.py "../build database/films.json"   # one page per film in markdown files/
+```
 
-Adding genres: letterboxd has a very limitied number of genres: *Action, Adventure, Animation, Comedy, Crime, Documentary, Drama, Family, Fantasy, History, Horror, Music, mystery, Romance, Science Fiction, Thriller, TV Movie, War, Western*.
-The scripts allow adding other genres, like *Hallmark, Royal Christmas, LGBTQ, Christmas Carol* etc.
+Then copy the pages into the site's content folder.
 
-Adding image url: It is not possible to scrape movie poster urls from letterboxd, so there is a script to get these from TMDB.
+## Test
 
-Consolidate: a script to combine multiple json files into one
+```sh
+python fetch_letterboxd_lists.py --check-only                                      # is Letterboxd still OK?
+python fetch_letterboxd_lists.py input/musical.txt --limit 3 --output test-output  # small real run
+python fetch_tmdb.py --check-only                                                  # is TMDB still OK?
+python fetch_tmdb.py --limit 5                                                     # small real run
+```
 
-The different scripts are meant to be run in a certain order to finally produce one large json file containing every movie for the app.
+## Other options
 
-### Markdown creation
+```sh
+python fetch_letterboxd_lists.py input/queer.txt    # one theme
+python fetch_tmdb.py --ids movie/13765 tv/4475      # selected films
+python fetch_tmdb.py --refresh                      # fetch all TMDB details again
+```
 
-This script takes in a json file created in the previous steps and creates a markdown file for each film in the json.
-
-## Workflow
-
-1. collect all lists (for a particular genre) with the letterboxd script.
-
-   the output is a number of json files inside the [scraper outputs directory](./letterboxd%20scraper/scraper_outputs/). 
-
-   `python -m listscraper -f ./source_lists.txt -ofe json` 
-
-2. use the [consolidate_json_lists script](./refinement%20scripts/consolidate_json_lists.py) to combine all those films into one large file (removing duplicates). 
-
-   Output is saved as **combined.json** inside the [outputs directory](./refinement%20scripts/outputs/).
-
-   `python consolidate_json_lists.py input-directory` 
-
-3. if desired, use the [add_genre](./refinement%20scripts/add_genre.py) script to add the appropriate genre/genres to the films in the resulting **combined.json** file. 
-
-   The script will overwrite combined.json with a new json file based on the genre(s) that was/were added, eg hallmark.json.
-
-   `python add_genre.py new-genre "multiple word genre"`
-
-7. Run the add_poster script on the json file to add an image path to each film entry. This will save a file **final.json**
-
-   `python add_poster.py <input_json_file>`
-
-8. Recommended: Before moving on to create markdown files, it is highly recommended to scrape all the films that should be in there first. The combining script removes duplicates. If films are added later to an existing directory, you may accidentally overwrtie existing entries with their own distinct genre additions.
-
-   Keep a copy of the last used big combined json file. Whenever you run the scraper again, ensure to combine it witht he previous json file so not lose any data previously generated.
-
-   example: the film Carol gets downloaded in a new scraper run but it has previoulsy been added to the database with the additon of the "queer" genre. if the new scraped content gets properly combined with the old one by use of the consolidation script, then the previoulsy added genre will be preserved (along with any new ones).
-
-9. run the [create markdown script](./create%20web%20files/create_markdown.py) to create md files for all the films in that json.
+For more details see: [HOW_IT_WORKS.md](HOW_IT_WORKS.md) 
 
