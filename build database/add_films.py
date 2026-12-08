@@ -1,4 +1,4 @@
-"""Local web app for adding films from Letterboxd film pages and lists to additions.json."""
+"""Local web app for adding films from Letterboxd film pages and lists to additions.json, and for refreshing films."""
 import argparse
 import contextlib
 import io
@@ -17,7 +17,9 @@ from build_database import ADDITIONS_FILE, FILMS_FILE, THEME_GENRES, load_additi
 from fetch_letterboxd_lists import LetterboxdChanged, fetch_film, fetch_list, film_path
 from fetch_letterboxd_lists import live_check as letterboxd_live_check
 from fetch_tmdb import TmdbProblem, fetch_title
+from fetch_tmdb import OUTPUT_DIR
 from fetch_tmdb import live_check as tmdb_live_check
+from refresh_films import RefreshStopped, last_refreshed, load_stored, refresh, refresh_queue
 
 HERE = Path(__file__).parent
 REQUEST_PROBLEM = re.compile(r"^(\d{3} for |giving up on )")
@@ -38,11 +40,12 @@ STATUS_LABELS = {
 app = Flask(__name__)
 paths = {
     "test": False,
+    "output": OUTPUT_DIR,
     "additions": ADDITIONS_FILE,
     "films": FILMS_FILE,
     "pages": WEB_FILES_DIR / "markdown files",
 }
-state = {"running": False, "log": [], "problems": [], "candidates": {}, "fetched": [], "errors": [],
+state = {"running": False, "job": None, "log": [], "problems": [], "candidates": {}, "fetched": [], "errors": [],
          "message": None, "build_output": None}
 
 
@@ -209,17 +212,15 @@ def save_candidates(form):
 @app.get("/")
 def index():
     if state["running"]:
-        return render_template("fetching.html", paths=paths, log=state["log"][-25:])
+        return render_template("fetching.html", paths=paths, job=state["job"], tab=state["job"], log=state["log"][-25:])
     if state["candidates"]:
         candidates = sorted(state["candidates"].values(), key=lambda c: REVIEW_ORDER.index(c["status"]))
-        return render_template("review.html", paths=paths, candidates=candidates, genres=THEME_GENRES,
+        return render_template("review.html", paths=paths, tab="add", candidates=candidates, genres=THEME_GENRES,
                                labels=STATUS_LABELS, errors=state["errors"], fetched=state["fetched"],
                                problems=state["problems"])
     additions = load_additions(paths["additions"])
-    return render_template("add.html", paths=paths, genres=THEME_GENRES, errors=state["errors"],
-                           problems=state["problems"],
-                           message=state["message"], build_output=state["build_output"],
-                           additions_count=len(additions))
+    return render_template("add.html", paths=paths, genres=THEME_GENRES, additions_count=len(additions),
+                           tab="add", **job_results("add"))
 
 
 @app.post("/fetch")
@@ -227,15 +228,15 @@ def fetch():
     urls = [line.strip() for line in request.form["urls"].splitlines() if line.strip()]
     genres = [g for g in request.form.getlist("genre") if g in THEME_GENRES]
     if urls and not state["running"]:
-        state.update(running=True, log=[], problems=[], candidates={}, fetched=[], errors=[], message=None,
-                     build_output=None)
+        state.update(running=True, job="add", log=[], problems=[], candidates={}, fetched=[], errors=[],
+                     message=None, build_output=None)
         threading.Thread(target=fetch_all, args=(urls, genres), daemon=True).start()
     return redirect(url_for("index"))
 
 
 def run_build():
     commands = [
-        [sys.executable, str(HERE / "build_database.py"),
+        [sys.executable, str(HERE / "build_database.py"), "--input", str(paths["output"]),
          "--additions", str(paths["additions"]), "--output", str(paths["films"])],
         [sys.executable, str(WEB_FILES_DIR / "create_markdown.py"),
          str(paths["films"]), "--output", str(paths["pages"])],
@@ -264,11 +265,70 @@ def discard():
     return redirect(url_for("index"))
 
 
+def job_results(job):
+    if state["job"] != job:
+        return {}
+    return {"errors": state["errors"], "problems": state["problems"], "message": state["message"],
+            "build_output": state["build_output"]}
+
+
+def refresh_all(limit):
+    try:
+        with contextlib.redirect_stdout(LogWriter()):
+            try:
+                letterboxd_live_check()
+                tmdb_live_check()
+            except (LetterboxdChanged, TmdbProblem) as problem:
+                state["errors"].append(f"Nothing was refreshed. {problem}")
+                return
+            try:
+                state["message"] = refresh(paths["output"], paths["additions"], limit)
+            except RefreshStopped as problem:
+                state["errors"].append(str(problem))
+                return
+            print("Building…")
+        state["build_output"] = run_build()
+    except Exception as problem:
+        state["errors"].append(f"Refresh stopped: {problem!r}")
+    finally:
+        state["running"] = False
+
+
+@app.get("/refresh")
+def refresh_page():
+    if state["running"]:
+        return render_template("fetching.html", paths=paths, job=state["job"], tab=state["job"], log=state["log"][-25:])
+    queue = refresh_queue(load_stored(paths["output"], paths["additions"]))
+    never = sum(1 for _, copies in queue if not last_refreshed(copies))
+    return render_template("refresh.html", paths=paths, film_count=len(queue), never_refreshed=never,
+                           tab="refresh", **job_results("refresh"))
+
+
+@app.post("/refresh")
+def start_refresh():
+    limit = request.form.get("limit", type=int)
+    if not state["running"]:
+        state.update(running=True, job="refresh", log=[], problems=[], candidates={}, fetched=[], errors=[],
+                     message=None, build_output=None)
+        threading.Thread(target=refresh_all, args=(limit,), daemon=True).start()
+    return redirect(url_for("refresh_page"))
+
+
+def copy_test_files():
+    paths["output"].mkdir(parents=True, exist_ok=True)
+    for stored_file in OUTPUT_DIR.glob("*.json"):
+        shutil.copy2(stored_file, paths["output"])
+    paths["additions"].unlink(missing_ok=True)
+    if ADDITIONS_FILE.exists():
+        shutil.copy2(ADDITIONS_FILE, paths["additions"])
+
+
 def remove_test_files():
+    shutil.rmtree(paths["output"], ignore_errors=True)
     paths["additions"].unlink(missing_ok=True)
     paths["films"].unlink(missing_ok=True)
     shutil.rmtree(paths["pages"], ignore_errors=True)
-    print(f"Removed {paths['additions']}, {paths['films']} and {paths['pages']}.")
+    print(f"Removed {paths['output']}, {paths['additions']}, {paths['films']} and {paths['pages']}.")
 
 
 def main():
@@ -277,8 +337,9 @@ def main():
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     if args.test:
-        paths.update(test=True, additions=TEST_DIR / "additions.json",
+        paths.update(test=True, output=TEST_DIR / "output", additions=TEST_DIR / "additions.json",
                      films=TEST_DIR / "films.json", pages=TEST_DIR / "markdown files")
+        copy_test_files()
     try:
         app.run(host="127.0.0.1", port=args.port)
     finally:

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Add Christmas films</title>
+<title>Christmas films</title>
 {% block head %}{% endblock %}
 <style>
   body { font-family: system-ui, sans-serif; margin: 2rem; line-height: 1.4; }
@@ -10,6 +10,10 @@
   .test { background: #fff3c4; padding: .5rem 1rem; border: 1px solid #e0c060; }
   .error { background: #fde2e2; padding: .5rem 1rem; border: 1px solid #e08080; }
   p.error { white-space: pre-line; }
+  nav { display: flex; gap: .25rem; border-bottom: 2px solid #3d5a80; margin-bottom: 1rem; }
+  nav a { padding: .5rem 1rem; text-decoration: none; color: #3d5a80; border: 1px solid #ccc; border-bottom: none; border-radius: 6px 6px 0 0; }
+  nav a.current { background: #3d5a80; color: white; border-color: #3d5a80; font-weight: bold; }
+  button.big { font-size: 1.1rem; padding: .6rem 1.4rem; border-radius: 6px; cursor: pointer; background: #2e7d32; color: white; border: 2px solid #2e7d32; font-weight: bold; }
   .message { background: #e2f5e2; padding: .5rem 1rem; border: 1px solid #80c080; }
   textarea { width: 100%; font-family: monospace; }
   fieldset { margin: 1rem 0; }
@@ -40,8 +44,12 @@
 </style>
 </head>
 <body>
-<h1>Add Christmas films</h1>
-{% if paths.test %}<p class="test"><strong>Test mode.</strong> Saves to {{ paths.additions }}; builds to {{ paths.films }} and {{ paths.pages }}.</p>{% endif %}
+<h1>Christmas films</h1>
+<nav>
+  <a href="{{ url_for('index') }}" class="{{ 'current' if tab == 'add' }}">Add films</a>
+  <a href="{{ url_for('refresh_page') }}" class="{{ 'current' if tab == 'refresh' }}">Refresh films</a>
+</nav>
+{% if paths.test %}<p class="test"><strong>Test mode.</strong> Saves to {{ paths.additions }} and {{ paths.output }}; builds to {{ paths.films }} and {{ paths.pages }}.</p>{% endif %}
 {% for error in errors or [] %}<p class="error">{{ error }}</p>{% endfor %}
 {% if problems %}
 <div class="error">

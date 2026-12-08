@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block head %}<meta http-equiv="refresh" content="3">{% endblock %}
 {% block content %}
-<p>Fetching… Letterboxd pages are fetched one at a time, with a pause between them. This page refreshes by itself.</p>
+<p>{{ 'Refreshing' if job == 'refresh' else 'Fetching' }}… Letterboxd pages are fetched one at a time, with a pause between them. This page refreshes by itself.</p>
 <pre>{{ log | join("\n") }}</pre>
 {% endblock %}

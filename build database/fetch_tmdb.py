@@ -144,8 +144,8 @@ def keys_from_letterboxd_output():
     return keys
 
 
-def load_tmdb():
-    return json.loads(TMDB_FILE.read_text(encoding="utf-8")) if TMDB_FILE.exists() else {}
+def load_tmdb(path=TMDB_FILE):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
 def save_tmdb(results):

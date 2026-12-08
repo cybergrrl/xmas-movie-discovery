@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 from fetch_letterboxd_lists import load_themes
-from fetch_tmdb import load_tmdb
+from fetch_tmdb import OUTPUT_DIR, load_tmdb
 
 HERE = Path(__file__).parent
 FILMS_FILE = HERE / "films.json"
@@ -106,17 +106,18 @@ def report(title, items):
 
 def main():
     parser = argparse.ArgumentParser(description="Combine theme files, tmdb.json and additions.json into films.json.")
+    parser.add_argument("--input", type=Path, default=OUTPUT_DIR, help="folder with the theme files and tmdb.json (default: output/)")
     parser.add_argument("--additions", type=Path, default=ADDITIONS_FILE, help="additions file (default: additions.json)")
     parser.add_argument("--output", type=Path, default=FILMS_FILE, help="database file to write (default: films.json)")
     args = parser.parse_args()
 
-    themes = load_themes()
+    themes = load_themes(args.input)
     if not themes:
-        sys.exit("No theme files found in output/. Run fetch_letterboxd_lists.py first.")
+        sys.exit(f"No theme files found in {args.input}.")
     letterboxd = collect_letterboxd(themes)
     additions = load_additions(args.additions)
     unmatched = add_additions(letterboxd, additions)
-    tmdb = load_tmdb()
+    tmdb = load_tmdb(args.input / "tmdb.json")
     tmdb.update({key: entry["tmdb"] for key, entry in additions.items() if "tmdb" in entry})
 
     films = [build_film(key, letterboxd[key], tmdb[key]) for key in letterboxd if key in tmdb]

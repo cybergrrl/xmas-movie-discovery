@@ -21,12 +21,12 @@ TMDB_API_KEY=your_token
 
 ## Run
 
-Three steps to be run in order:
+The base run was done on 7 December 2026. It can be re-run once a year to pick up changes to the lists: commit first, then run the three steps in order (details: [Yearly re-run](HOW_IT_WORKS.md#yearly-re-run-optional)).
 
 ```sh
 cd "build database"
-python fetch_letterboxd_lists.py    # films, ratings and TMDB IDs from my Letterboxd lists (about 2 hours)
-python fetch_tmdb.py                # film details from TMDB (about 10 minutes)
+python fetch_letterboxd_lists.py    # films, ratings and TMDB IDs from my Letterboxd lists (about 35 minutes)
+python fetch_tmdb.py                # film details from TMDB (a few minutes)
 python build_database.py            # combines everything into films.json (seconds)
 ```
 
@@ -60,7 +60,13 @@ python add_films.py --test    # same, but saves and builds in test-output/
 2. Review: keep or skip new films, and tick genres per film. Films already in the database can only get extra genres.
 3. Save and build: adds to `additions.json`, then runs `build_database.py` and `create_markdown.py`.
 
-Test mode starts from the real `films.json`. Stopping it with Ctrl+C deletes `test-output/additions.json`, `test-output/films.json` and `test-output/markdown files/`.
+## Refresh films
+
+In the app's **Refresh films** tab: enter a number of films, or leave it empty for all (about 40 minutes), and click **Refresh and build**. It fetches the Letterboxd ratings and TMDB details again, updates them in `output/` and `additions.json`, then runs `build_database.py` and `create_markdown.py`. Films refreshed longest ago go first.
+
+## Test mode
+
+`python add_films.py --test` copies `output/` and `additions.json` into `test-output/` and adds, refreshes and builds there. Stopping it with Ctrl+C deletes everything it made in `test-output/`.
 
 ## Test
 
@@ -76,7 +82,6 @@ python fetch_tmdb.py --limit 5                                                  
 ```sh
 python fetch_letterboxd_lists.py input/queer.txt    # one theme
 python fetch_tmdb.py --ids movie/13765 tv/4475      # selected films
-python fetch_tmdb.py --refresh                      # fetch all TMDB details again
 ```
 
 Wait between requests:

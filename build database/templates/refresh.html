@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+{% if message %}<pre class="message">{{ message }}</pre>{% endif %}
+
+<p>Fetches the Letterboxd rating and number of ratings and all TMDB details again, and updates them where they are stored:
+  the theme files and tmdb.json in {{ paths.output }}, and {{ paths.additions }}. Then rebuilds {{ paths.films.name }} and the pages.
+  Genres stay as they are.</p>
+<p>{{ film_count }} films, {{ never_refreshed }} never refreshed. Films refreshed longest ago go first.
+  Each film takes about 1 second: all of them take about {{ (film_count / 60) | round | int }} minutes.</p>
+
+<form method="post" action="{{ url_for('start_refresh') }}">
+  <p><label>Number of films (empty for all): <input type="number" name="limit" min="1"></label></p>
+  <button type="submit" class="big">Refresh and build</button>
+</form>
+
+{% if build_output %}
+<h2>Build report</h2>
+<pre>{{ build_output }}</pre>
+{% endif %}
+{% endblock %}
