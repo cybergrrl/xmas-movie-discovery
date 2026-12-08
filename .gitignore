@@ -3,5 +3,13 @@
 __pycache__/
 .venv/
 .playwright-mcp/
-create web files/markdown files/
 IDEAS.md
+
+# generated film pages
+create web files/markdown files/
+
+# test runs
+build database/test-output/
+
+# old scripts
+legacy scripts/

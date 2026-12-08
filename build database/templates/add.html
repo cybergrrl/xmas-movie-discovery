@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+{% if message %}<p class="message">{{ message }}</p>{% endif %}
+
+<form method="post" action="{{ url_for('fetch') }}">
+  <p><label for="urls">Letterboxd film pages or lists, one per line:</label></p>
+  <textarea id="urls" name="urls" rows="6" placeholder="https://letterboxd.com/film/.../&#10;https://letterboxd.com/someone/list/.../"></textarea>
+  <fieldset>
+    <legend>Genres for every film in this batch (you can change them per film afterwards)</legend>
+    {% for slug, name in genres.items() %}
+      <label><input type="checkbox" name="genre" value="{{ slug }}"> {{ name }}</label>
+    {% endfor %}
+  </fieldset>
+  <button type="submit">Fetch films</button>
+</form>
+
+<p>{{ additions_count }} entries in {{ paths.additions }}.</p>
+{% if build_output %}
+<h2>Build report</h2>
+<pre>{{ build_output }}</pre>
+{% endif %}
+{% endblock %}

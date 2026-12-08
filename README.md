@@ -1,78 +1,97 @@
-# Xmas movie discovery
+# Xmas Movie Discovery
 
-## Background:
+Builds a database of Christmas films and turns it into pages for the Zola site. Details: [HOW_IT_WORKS.md](HOW_IT_WORKS.md).
 
-This is a Christmas movie discovery project. It builds a database (json actually) of Christmas movies, enriches this data, and creates markdown files for use in a zola static site.
+## Setup
 
-## Set up
+Python 3.12.12 in a pyenv virtualenv:
 
-This project uses Python 3.12.12 in a virtualenv called `xmas-movie-discovery`.
-
-Quick setup:
 ```sh
 pyenv install 3.12.12
 pyenv virtualenv 3.12.12 xmas-movie-discovery
 pyenv local xmas-movie-discovery
+pip install -r "build database/requirements.txt"
 ```
 
-Dependencies get installed separately in each directory through requirements.txt. Instructions are in the separate README files.
+If `pyenv version` doesn't show `xmas-movie-discovery`, run `pyenv shell --unset`.
 
-## Structure
+TMDB API Read Access Token (the long one) in `build database/.env`:
 
-This project consists of three parts:
+```
+TMDB_API_KEY=your_token
+```
 
-1. letterboxd scraper
-2. refinement scripts
-3. markdown creation script
+## Run
 
-### Letterboxd scraping
+The base run was done on 7 December 2026. It can be re-run once a year to pick up changes to the lists: commit first, then run the three steps in order (details: [Yearly re-run](HOW_IT_WORKS.md#yearly-re-run-optional)).
 
-Use letterboxd user lists to identify as many Christmas films as possible. The scraper is taken from another github repo but it needed some fixes and refinements. (see [letterboxd project readme](./letterboxd%20scraper/README.md))
+```sh
+cd "build database"
+python fetch_letterboxd_lists.py    # films, ratings and TMDB IDs from my Letterboxd lists (about 35 minutes)
+python fetch_tmdb.py                # film details from TMDB (a few minutes)
+python build_database.py            # combines everything into films.json (seconds)
+```
 
-### Refinements
+To create the files for use on the website:
 
-Adding genres: letterboxd has a very limitied number of genres: *Action, Adventure, Animation, Comedy, Crime, Documentary, Drama, Family, Fantasy, History, Horror, Music, mystery, Romance, Science Fiction, Thriller, TV Movie, War, Western*.
-The scripts allow adding other genres, like *Hallmark, Royal Christmas, LGBTQ, Christmas Carol* etc.
+```sh
+cd "../create web files"
+python create_markdown.py "../build database/films.json"   # one page per film in markdown files/
+```
 
-Adding image url: It is not possible to scrape movie poster urls from letterboxd, so there is a script to get these from TMDB.
+To copy changed pages into the site's content folder (still in `create web files/`) rsync is recommended to avoid copying existing and unchanged files:
 
-Consolidate: a script to combine multiple json files into one
+```sh
+cd "/Users/scoutb/Documents/scoutaloud/xmas-movie-disco/xmas-movie-discovery/create web files"
 
-The different scripts are meant to be run in a certain order to finally produce one large json file containing every movie for the app.
+rsync -av --checksum --dry-run "markdown files/" ../../../scoutaloud/content/projects/xmas-movie-discovery/films/   # list what would change
+rsync -av --checksum "markdown files/" ../../../scoutaloud/content/projects/xmas-movie-discovery/films/             # copy
+```
 
-### Markdown creation
+Pages of films no longer in `films.json` stay in the site's folder and need deleting by hand.
 
-This script takes in a json file created in the previous steps and creates a markdown file for each film in the json.
+## Add new films
 
-## Workflow
+```sh
+cd "build database"
+python add_films.py           # http://127.0.0.1:8000
+python add_films.py --test    # same, but saves and builds in test-output/
+```
 
-1. collect all lists (for a particular genre) with the letterboxd script.
+1. Paste Letterboxd film pages or lists, one per line, and tick genres for the whole batch. Each fetch starts with the same live checks as the fetch scripts and stops if they fail.
+2. Review: keep or skip new films, and tick genres per film. Films already in the database can only get extra genres.
+3. Save and build: adds to `additions.json`, then runs `build_database.py` and `create_markdown.py`.
 
-   the output is a number of json files inside the [scraper outputs directory](./letterboxd%20scraper/scraper_outputs/). 
+## Refresh films
 
-   `python -m listscraper -f ./source_lists.txt -ofe json` 
+In the app's **Refresh films** tab: enter a number of films, or leave it empty for all (about 40 minutes), and click **Refresh and build**. It fetches the Letterboxd ratings and TMDB details again, updates them in `output/` and `additions.json`, then runs `build_database.py` and `create_markdown.py`. Films refreshed longest ago go first.
 
-2. use the [consolidate_json_lists script](./refinement%20scripts/consolidate_json_lists.py) to combine all those films into one large file (removing duplicates). 
+## Test mode
 
-   Output is saved as **combined.json** inside the [outputs directory](./refinement%20scripts/outputs/).
+`python add_films.py --test` copies `output/` and `additions.json` into `test-output/` and adds, refreshes and builds there. Stopping it with Ctrl+C deletes everything it made in `test-output/`.
 
-   `python consolidate_json_lists.py input-directory` 
+## Test
 
-3. if desired, use the [add_genre](./refinement%20scripts/add_genre.py) script to add the appropriate genre/genres to the films in the resulting **combined.json** file. 
+```sh
+python fetch_letterboxd_lists.py --check-only                                      # is Letterboxd still OK?
+python fetch_letterboxd_lists.py input/musical.txt --limit 3 --output test-output  # small real run
+python fetch_tmdb.py --check-only                                                  # is TMDB still OK?
+python fetch_tmdb.py --limit 5                                                     # small real run
+```
 
-   The script will overwrite combined.json with a new json file based on the genre(s) that was/were added, eg hallmark.json.
+## Other options
 
-   `python add_genre.py new-genre "multiple word genre"`
+```sh
+python fetch_letterboxd_lists.py input/queer.txt    # one theme
+python fetch_tmdb.py --ids movie/13765 tv/4475      # selected films
+```
 
-7. Run the add_poster script on the json file to add an image path to each film entry. This will save a file **final.json**
+Wait between requests:
 
-   `python add_poster.py <input_json_file>`
+- Letterboxd: `DELAY_SECONDS` in `build database/fetch_letterboxd_lists.py` (0.3 seconds)
+- TMDB: `DELAY_SECONDS` in `build database/fetch_tmdb.py` (0.05 seconds)
 
-8. Recommended: Before moving on to create markdown files, it is highly recommended to scrape all the films that should be in there first. The combining script removes duplicates. If films are added later to an existing directory, you may accidentally overwrtie existing entries with their own distinct genre additions.
+With these settings, a list of about 130 new films takes about 2 minutes in the app, without request problems.
 
-   Keep a copy of the last used big combined json file. Whenever you run the scraper again, ensure to combine it witht he previous json file so not lose any data previously generated.
-
-   example: the film Carol gets downloaded in a new scraper run but it has previoulsy been added to the database with the additon of the "queer" genre. if the new scraped content gets properly combined with the old one by use of the consolidation script, then the previoulsy added genre will be preserved (along with any new ones).
-
-9. run the [create markdown script](./create%20web%20files/create_markdown.py) to create md files for all the films in that json.
+For more details see: [HOW_IT_WORKS.md](HOW_IT_WORKS.md) 
 

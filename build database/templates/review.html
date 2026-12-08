@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Fetched</h2>
+<ul>
+{% for f in fetched %}
+  <li>{{ f.url }}: {% if f.films is none %}stopped, see the error above{% else %}{{ f.films }} film{{ '' if f.films == 1 else 's' }}{% endif %}</li>
+{% endfor %}
+</ul>
+<p>{{ candidates | length }} films to review.</p>
+<form method="post" action="{{ url_for('save') }}">
+<div class="grid">
+{% for c in candidates %}
+  {% set usable = c.status in ("new", "in_database", "added") %}
+  <div class="card {{ c.status }} {{ '' if usable else 'unusable' }}">
+    {% if c.poster_path %}<img src="https://image.tmdb.org/t/p/w185{{ c.poster_path }}" alt="">{% else %}<div class="no-poster"></div>{% endif %}
+    <div>
+      <p><span class="status">{% if c.status in ("in_database", "added") %}✓ {% endif %}{{ labels[c.status] }}{% if c.error %}: {{ c.error }}{% endif %}</span></p>
+      <h3>{{ c.title }}{% if c.year %} ({{ c.year }}){% endif %}</h3>
+      {% if c.directors %}<p>{{ c.directors | join(", ") }}</p>{% endif %}
+      <p>
+        {% if c.letterboxd.letterboxd_rating %}Letterboxd {{ c.letterboxd.letterboxd_rating }} ({{ c.letterboxd.letterboxd_rating_count }} ratings) · {% endif %}
+        <a href="{{ c.letterboxd_url }}" target="_blank">Letterboxd</a>
+        {% if c.key %} · <a href="https://www.themoviedb.org/{{ c.key }}" target="_blank">TMDB</a>{% endif %}
+      </p>
+      <p class="source">From: {{ c.source }}</p>
+      {% if c.description %}<p class="description">{{ c.description }}</p>{% endif %}
+      {% if usable %}
+        {% if c.status == "new" %}
+          <p><label><input type="checkbox" name="keep" value="{{ c.key }}" checked> <strong>Keep</strong></label></p>
+        {% else %}
+          <h4 class="genre-heading">Tick a genre to add it to this film</h4>
+        {% endif %}
+        <p class="genres">
+        {% for slug, name in genres.items() %}
+          {% if slug in c.current %}
+            <label><input type="checkbox" checked disabled> {{ name }}</label>
+          {% else %}
+            <label><input type="checkbox" name="genre:{{ c.key }}" value="{{ slug }}" {{ 'checked' if slug in c.ticked }}> {{ name }}</label>
+          {% endif %}
+        {% endfor %}
+        </p>
+      {% endif %}
+    </div>
+  </div>
+{% endfor %}
+</div>
+<div class="actions">
+  <button type="submit" class="save">Save and build</button>
+  <button type="submit" class="discard" formaction="{{ url_for('discard') }}">Discard all</button>
+  <p class="note">Save adds the kept films and ticked genres to the existing {% if paths.test %}test {% endif %}database
+    ({{ paths.additions.name }}), then rebuilds {{ paths.films.name }} and the pages.{% if paths.test %} Test mode: everything goes to test-output/.{% endif %}
+    Discard all saves nothing.</p>
+</div>
+</form>
+{% endblock %}
