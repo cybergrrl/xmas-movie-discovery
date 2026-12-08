@@ -11,8 +11,9 @@ from bs4 import BeautifulSoup
 
 BASE_URL = "https://letterboxd.com"
 HERE = Path(__file__).parent
-DELAY_SECONDS = 3
+DELAY_SECONDS = 0.3
 MAX_EMPTY_IN_A_ROW = 10
+LIST_PAGE_SIZE = 100
 
 CHECK_LIST = "https://letterboxd.com/wahrhaftig/list/top-100-christmas-movies-of-all-time/"
 CHECK_FILMS = {
@@ -55,28 +56,46 @@ def read_list_urls(input_file):
     return urls
 
 
+def stated_film_count(soup):
+    description = soup.find("meta", attrs={"name": "description"})
+    found = re.search(r"A list of ([\d,]+) films?", description.get("content", "")) if description else None
+    return int(found.group(1).replace(",", "")) if found else None
+
+
 def parse_list_page(html):
     soup = BeautifulSoup(html, "html.parser")
+    grid = soup.select_one("ul.poster-list")
+    if grid is None:
+        raise LetterboxdChanged("list page has no film grid (ul.poster-list).")
+    stated = stated_film_count(soup)
+    if stated is None:
+        raise LetterboxdChanged("list page does not say how many films the list has.")
     films = [
         {"title": poster.get("data-item-name"), "path": poster["data-item-link"]}
-        for poster in soup.select("[data-item-link]")
+        for poster in grid.select("[data-item-link]")
     ]
-    next_link = soup.select_one("a.next")
+    next_link = soup.select_one(".paginate-nextprev a.next")
     next_url = BASE_URL + next_link["href"] if next_link else None
-    return films, next_url
+    return films, next_url, stated
 
 
 def films_on_list(list_url, limit=None):
     films = []
+    stated = None
     page_url = list_url
     while page_url:
         html = get_page(page_url)
         if html is None:
             break
-        page_films, page_url = parse_list_page(html)
+        try:
+            page_films, page_url, stated = parse_list_page(html)
+        except LetterboxdChanged as problem:
+            raise LetterboxdChanged(f"{page_url}: {problem}")
         films.extend(page_films)
         if limit and len(films) >= limit:
             return films[:limit]
+    if stated is not None and len(films) != stated:
+        raise LetterboxdChanged(f"{list_url}: the list says {stated} films, but {len(films)} were found.")
     return films
 
 
@@ -150,11 +169,16 @@ def live_check():
     if html is None:
         problems.append(f"list page could not be fetched: {CHECK_LIST}")
     else:
-        films, next_url = parse_list_page(html)
-        if not films:
-            problems.append("list page: no films found (list layout changed?)")
-        if not next_url:
-            problems.append("list page: no 'next page' link found (pagination changed?)")
+        try:
+            films, next_url, stated = parse_list_page(html)
+            if len(films) != LIST_PAGE_SIZE:
+                problems.append(f"list page: expected {LIST_PAGE_SIZE} films, found {len(films)} (list layout changed?)")
+            if not next_url:
+                problems.append("list page: no 'next page' link found (pagination changed?)")
+            if stated <= LIST_PAGE_SIZE:
+                problems.append(f"list page: says the list has {stated} films, expected more than {LIST_PAGE_SIZE}")
+        except LetterboxdChanged as problem:
+            problems.append(f"list page: {problem}")
 
     for path, (expected_type, expected_id) in CHECK_FILMS.items():
         details = fetch_film(path)

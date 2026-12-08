@@ -1,4 +1,5 @@
-"""Combine the Letterboxd theme files and tmdb.json into films.json, adding my own genres from the themes."""
+"""Combine the Letterboxd theme files, tmdb.json and additions.json into films.json, adding my own genres from the themes."""
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -8,6 +9,7 @@ from fetch_tmdb import load_tmdb
 
 HERE = Path(__file__).parent
 FILMS_FILE = HERE / "films.json"
+ADDITIONS_FILE = HERE / "additions.json"
 
 THEME_GENRES = {
     "a-christmas-carol": "A Christmas Carol",
@@ -38,6 +40,31 @@ def collect_letterboxd(themes):
             if theme not in entry["themes"]:
                 entry["themes"].append(theme)
     return films
+
+
+def load_additions(path=ADDITIONS_FILE):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def add_additions(letterboxd, additions):
+    unmatched = []
+    for key, entry in additions.items():
+        if key in letterboxd:
+            themes = letterboxd[key]["themes"]
+            for theme in entry["themes"]:
+                if theme not in themes:
+                    themes.append(theme)
+        elif "tmdb" in entry:
+            letterboxd[key] = {
+                "letterboxd_url": entry["letterboxd_url"],
+                "letterboxd_title": entry["letterboxd_title"],
+                "letterboxd_rating": entry["letterboxd_rating"],
+                "letterboxd_rating_count": entry["letterboxd_rating_count"],
+                "themes": list(entry["themes"]),
+            }
+        else:
+            unmatched.append(key)
+    return unmatched
 
 
 def build_film(key, letterboxd, tmdb):
@@ -78,17 +105,28 @@ def report(title, items):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Combine theme files, tmdb.json and additions.json into films.json.")
+    parser.add_argument("--additions", type=Path, default=ADDITIONS_FILE, help="additions file (default: additions.json)")
+    parser.add_argument("--output", type=Path, default=FILMS_FILE, help="database file to write (default: films.json)")
+    args = parser.parse_args()
+
     themes = load_themes()
     if not themes:
         sys.exit("No theme files found in output/. Run fetch_letterboxd_lists.py first.")
     letterboxd = collect_letterboxd(themes)
+    additions = load_additions(args.additions)
+    unmatched = add_additions(letterboxd, additions)
     tmdb = load_tmdb()
+    tmdb.update({key: entry["tmdb"] for key, entry in additions.items() if "tmdb" in entry})
 
     films = [build_film(key, letterboxd[key], tmdb[key]) for key in letterboxd if key in tmdb]
     films.sort(key=lambda f: ((f["title"] or "").lower(), f["year"] or 0))
-    FILMS_FILE.write_text(json.dumps(films, indent=2, ensure_ascii=False), encoding="utf-8")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(films, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    print(f"{len(films)} films written to {FILMS_FILE}.")
+    print(f"{len(films)} films written to {args.output}.")
+    print(f"{len(additions)} entries read from {args.additions}.")
+    report("Genres added for films that are not in the database", unmatched)
     report("Left out: not in tmdb.json (not fetched yet, or not found on TMDB)",
            [f"{key} {letterboxd[key]['letterboxd_title']}" for key in letterboxd if key not in tmdb])
     report("No poster", [f"{f['title']} ({f['year']})" for f in films if not f["poster_path"]])

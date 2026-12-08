@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add Christmas films</title>
+{% block head %}{% endblock %}
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem; line-height: 1.4; }
+  @media (max-width: 600px) { body { margin: 1rem; } }
+  .test { background: #fff3c4; padding: .5rem 1rem; border: 1px solid #e0c060; }
+  .error { background: #fde2e2; padding: .5rem 1rem; border: 1px solid #e08080; }
+  p.error { white-space: pre-line; }
+  .message { background: #e2f5e2; padding: .5rem 1rem; border: 1px solid #80c080; }
+  textarea { width: 100%; font-family: monospace; }
+  fieldset { margin: 1rem 0; }
+  label { margin-right: 1rem; white-space: nowrap; }
+  pre { background: #f4f4f4; padding: 1rem; overflow-x: auto; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); gap: 1rem; }
+  .card { border: 1px solid #ccc; padding: .75rem; display: flex; gap: .75rem; }
+  .card.new { border: 2px solid #2e7d32; }
+  .card.in_database, .card.added { background: #eef2f7; border-color: #9aaabb; }
+  .card.in_database img, .card.added img { filter: grayscale(60%); }
+  .card.unusable { opacity: .6; }
+  .card img, .no-poster { width: 92px; height: 138px; object-fit: cover; flex: none; background: #eee; }
+  .card h3 { margin: 0 0 .25rem; font-size: 1rem; }
+  .card p { margin: .25rem 0; font-size: .9rem; }
+  .status { display: inline-block; font-size: .8rem; font-weight: bold; padding: .15rem .5rem; border-radius: 4px; background: #ddd; }
+  .new .status { background: #2e7d32; color: white; }
+  .in_database .status, .added .status { background: #3d5a80; color: white; }
+  .genre-heading { margin: .75rem 0 .25rem; font-size: .95rem; color: #3d5a80; }
+  .genres label { display: inline-block; font-size: .85rem; margin-right: .5rem; }
+  .source { font-size: .8rem; color: #666; word-break: break-all; }
+  .actions { position: sticky; bottom: 0; background: white; padding: 1rem 0; border-top: 1px solid #ccc; }
+  .actions button { font-size: 1.1rem; padding: .6rem 1.4rem; border-radius: 6px; cursor: pointer; margin-right: .75rem; }
+  .actions .save { background: #2e7d32; color: white; border: 2px solid #2e7d32; font-weight: bold; }
+  .actions .save:hover { background: #1b5e20; }
+  .actions .discard { background: white; color: #b71c1c; border: 2px solid #b71c1c; }
+  .actions .discard:hover { background: #fde2e2; }
+  .actions .note { font-size: .9rem; color: #444; margin: .5rem 0 0; }
+</style>
+</head>
+<body>
+<h1>Add Christmas films</h1>
+{% if paths.test %}<p class="test"><strong>Test mode.</strong> Saves to {{ paths.additions }}; builds to {{ paths.films }} and {{ paths.pages }}.</p>{% endif %}
+{% for error in errors or [] %}<p class="error">{{ error }}</p>{% endfor %}
+{% if problems %}
+<div class="error">
+  <p><strong>{{ problems | length }} request problem{{ '' if problems | length == 1 else 's' }} while fetching.</strong>
+  429 means too many requests: the app waited and tried again. 403 means refused and 404 means not found: those pages were skipped.</p>
+  <ul>{% for line in problems %}<li>{{ line }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% block content %}{% endblock %}
+</body>
+</html>

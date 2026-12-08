@@ -37,7 +37,30 @@ cd "../create web files"
 python create_markdown.py "../build database/films.json"   # one page per film in markdown files/
 ```
 
-Then copy the pages into the site's content folder.
+To copy changed pages into the site's content folder (still in `create web files/`) rsync is recommended to avoid copying existing and unchanged files:
+
+```sh
+cd "/Users/scoutb/Documents/scoutaloud/xmas-movie-disco/xmas-movie-discovery/create web files"
+
+rsync -av --checksum --dry-run "markdown files/" ../../../scoutaloud/content/projects/xmas-movie-discovery/films/   # list what would change
+rsync -av --checksum "markdown files/" ../../../scoutaloud/content/projects/xmas-movie-discovery/films/             # copy
+```
+
+Pages of films no longer in `films.json` stay in the site's folder and need deleting by hand.
+
+## Add new films
+
+```sh
+cd "build database"
+python add_films.py           # http://127.0.0.1:8000
+python add_films.py --test    # same, but saves and builds in test-output/
+```
+
+1. Paste Letterboxd film pages or lists, one per line, and tick genres for the whole batch. Each fetch starts with the same live checks as the fetch scripts and stops if they fail.
+2. Review: keep or skip new films, and tick genres per film. Films already in the database can only get extra genres.
+3. Save and build: adds to `additions.json`, then runs `build_database.py` and `create_markdown.py`.
+
+Test mode starts from the real `films.json`. Stopping it with Ctrl+C deletes `test-output/additions.json`, `test-output/films.json` and `test-output/markdown files/`.
 
 ## Test
 
@@ -55,6 +78,13 @@ python fetch_letterboxd_lists.py input/queer.txt    # one theme
 python fetch_tmdb.py --ids movie/13765 tv/4475      # selected films
 python fetch_tmdb.py --refresh                      # fetch all TMDB details again
 ```
+
+Wait between requests:
+
+- Letterboxd: `DELAY_SECONDS` in `build database/fetch_letterboxd_lists.py` (0.3 seconds)
+- TMDB: `DELAY_SECONDS` in `build database/fetch_tmdb.py` (0.05 seconds)
+
+With these settings, a list of about 130 new films takes about 2 minutes in the app, without request problems.
 
 For more details see: [HOW_IT_WORKS.md](HOW_IT_WORKS.md) 
 
