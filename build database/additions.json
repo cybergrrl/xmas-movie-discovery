@@ -104,6 +104,13 @@
       "fetched": "2026-12-08"
     }
   },
+  "movie/1235246": {
+    "themes": [
+      "a-christmas-carol"
+    ],
+    "added": "2026-12-08",
+    "source": "https://letterboxd.com/film/christmas-karma/"
+  },
   "movie/1320039": {
     "letterboxd_url": "https://letterboxd.com/film/stranglehold-2026/",
     "letterboxd_title": "Stranglehold (2026)",

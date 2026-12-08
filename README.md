@@ -13,6 +13,8 @@ pyenv local xmas-movie-discovery
 pip install -r "build database/requirements.txt"
 ```
 
+If `pyenv version` doesn't show `xmas-movie-discovery`, run `pyenv shell --unset`.
+
 TMDB API Read Access Token (the long one) in `build database/.env`:
 
 ```

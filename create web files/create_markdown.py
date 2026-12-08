@@ -16,6 +16,14 @@ def page_name(film):
     return film["letterboxd_url"].rstrip("/").split("/")[-1] + ".md"
 
 
+def decades(film):
+    if not film["year"]:
+        return []
+    if film["year"] < 1930:
+        return ["Before 1930"]
+    return [f"{film['year'] // 10 * 10}s"]
+
+
 def film_to_markdown(film):
     extra = {
         "film_url": film["letterboxd_url"],
@@ -41,6 +49,7 @@ def film_to_markdown(film):
         "",
         "[taxonomies]",
         f"xmas_genres = {toml_value(film['genres'])}",
+        f"xmas_decades = {toml_value(decades(film))}",
         "",
         "[extra]",
         *extra_lines,
